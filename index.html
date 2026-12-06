@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blinkit Clone</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background:#f8f8f8;
+}
+
+/* Header */
+header{
+    background:#f7d800;
+    padding:15px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    color:#0c831f;
+}
+
+.location-btn{
+    min-width:150px;
+    border:none;
+    background:rgba(255,255,255,.65);
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.location-btn small{
+    display:block;
+    color:#555;
+}
+
+.location-btn strong{
+    display:block;
+    max-width:150px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.account-btn{
+    border:1px solid #0c831f;
+    background:white;
+    color:#0c831f;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.search-box{
+    flex:1;
+    margin:0 20px;
+}
+
+.search-box input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+.cart-btn{
+    background:#0c831f;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* Banner */
+.banner{
+    margin:20px;
+    background:linear-gradient(135deg,#0c831f,#1cc44f);
+    color:white;
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.banner h1{
+    margin-bottom:10px;
+}
+
+/* Categories */
+.categories{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+.category{
+    background:white;
+    padding:20px;
+    text-align:center;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.category:hover{
+    transform:translateY(-5px);
+}
+
+/* Products */
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.product-media{
+    position:relative;
+}
+
+.card img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.product-icon{
+    width:100%;
+    height:180px;
+    display:grid;
+    place-items:center;
+    background:#f3f7e9;
+    border-radius:10px;
+    font-size:76px;
+}
+
+.catalog-note{
+    color:#666;
+    text-align:center;
+    font-size:13px;
+    padding:0 20px;
+}
+
+.card h3{
+    margin:10px 0;
+}
+
+.price{
+    color:#0c831f;
+    font-weight:bold;
+}
+
+.product-card-quantity{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:absolute;
+    right:0;
+    bottom:0;
+    z-index:2;
+    width:112px;
+    height:44px;
+    margin:0;
+    border-radius:10px;
+    overflow:hidden;
+    background:#0c831f;
+}
+
+.product-card-quantity[hidden],
+.add-btn[hidden]{
+    display:none;
+}
+
+.product-card-quantity button{
+    width:42px;
+    height:40px;
+    border:0;
+    background:#0c831f;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+}
+
+.product-card-quantity span{
+    flex:1;
+    color:white;
+    text-align:center;
+    font-weight:bold;
+}
+
+.add-btn{
+    position:absolute;
+    right:0;
+    bottom:0;
+    z-index:2;
+    min-width:88px;
+    height:44px;
+    padding:0 16px;
+    border:1px solid #0c831f;
+    border-radius:10px;
+    background:white;
+    color:#0c831f;
+    font-weight:bold;
+    cursor:pointer;
+}
+.add-btn:disabled{background:#b7ddb9;cursor:not-allowed}
+.category.active{background:#eaf7ec;outline:2px solid #0c831f}
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:.25s;z-index:10}
+.cart-overlay.open{opacity:1;visibility:visible}
+.cart-panel{position:absolute;right:0;top:0;width:min(390px,100%);height:100%;background:white;padding:20px;display:flex;flex-direction:column}
+.cart-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:15px;border-bottom:1px solid #eee}
+.close-btn{border:none;background:#eee;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px}
+.cart-items{flex:1;overflow:auto;padding:15px 0}
+.cart-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.quantity{display:flex;align-items:center;gap:10px}
+.quantity button{width:28px;height:28px;border:1px solid #0c831f;color:#0c831f;background:white;border-radius:6px;cursor:pointer}
+.cart-footer{border-top:1px solid #eee;padding-top:15px}
+.cart-total{display:flex;justify-content:space-between;font-size:18px;margin-bottom:12px}
+.checkout-btn{width:100%;border:none;background:#0c831f;color:white;padding:13px;border-radius:8px;cursor:pointer}
+.checkout-btn:disabled{background:#aaa;cursor:not-allowed}
+.empty-cart{text-align:center;color:#777;margin-top:40px}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,100px);background:#222;color:white;padding:12px 18px;border-radius:8px;opacity:0;transition:.25s;z-index:20}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+.location-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s;
+    z-index:60;
+    display:grid;
+    place-items:center;
+}
+
+.location-overlay.open{
+    opacity:1;
+    visibility:visible;
+}
+
+.location-modal{
+    width:min(420px,calc(100% - 24px));
+    background:white;
+    border-radius:12px;
+    padding:20px;
+}
+
+.location-modal h2{
+    margin-bottom:15px;
+}
+
+.location-modal input{
+    width:100%;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:12px;
+    outline:none;
+}
+
+.profile-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.4);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s;
+    z-index:50;
+    display:grid;
+    place-items:center;
+    padding:12px;
+}
+
+.profile-overlay.open{
+    opacity:1;
+    visibility:visible;
+}
+
+.profile-modal{
+    width:min(420px,100%);
+    background:white;
+    border-radius:12px;
+    padding:20px;
+}
+
+.profile-modal h2{
+    margin-bottom:8px;
+}
+
+.profile-modal p{
+    color:#666;
+    margin-bottom:15px;
+    line-height:1.45;
+}
+
+.profile-form{
+    display:grid;
+    gap:10px;
+}
+
+.profile-form [hidden]{
+    display:none;
+}
+
+.profile-form input{
+    width:100%;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:12px;
+}
+
+.profile-consent{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    color:#555;
+    font-size:13px;
+    line-height:1.45;
+}
+
+.profile-consent input{
+    width:auto;
+    margin:3px 0 0;
+}
+
+.profile-save-btn{
+    border:0;
+    border-radius:8px;
+    padding:12px;
+    background:#0c831f;
+    color:white;
+    cursor:pointer;
+}
+
+.profile-otp{
+    display:none;
+    grid-template-columns:1fr auto auto;
+    gap:8px;
+}
+
+.profile-otp.active{
+    display:grid;
+}
+
+.profile-otp input{
+    text-align:center;
+    letter-spacing:8px;
+}
+
+.profile-otp button{
+    border:0;
+    border-radius:8px;
+    padding:12px;
+    background:#eef7ef;
+    color:#0c831f;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.delivery-address-row{
+    display:grid;
+    gap:8px;
+}
+
+.change-address-btn{
+    justify-self:start;
+    border:0;
+    padding:0;
+    background:none;
+    color:#0c831f;
+    text-decoration:underline;
+    cursor:pointer;
+}
+
+.location-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+}
+
+.location-actions button{
+    flex:1;
+    border:none;
+    border-radius:8px;
+    padding:11px;
+    cursor:pointer;
+}
+
+.use-location-btn{
+    background:#eaf7ec;
+    color:#0c831f;
+}
+
+.save-location-btn{
+    background:#0c831f;
+    color:white;
+}
+
+.checkout-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s;
+    z-index:40;
+    display:grid;
+    place-items:center;
+    padding:12px;
+}
+
+.checkout-overlay.open{
+    opacity:1;
+    visibility:visible;
+}
+
+.checkout-modal{
+    width:min(520px,100%);
+    max-height:calc(100vh - 24px);
+    overflow:auto;
+    background:white;
+    border-radius:14px;
+    padding:20px;
+}
+
+.checkout-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.checkout-form{
+    display:grid;
+    gap:10px;
+}
+
+.checkout-form input,
+.checkout-form textarea,
+.checkout-form select{
+    width:100%;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:11px;
+    outline:none;
+}
+
+.checkout-form textarea{
+    min-height:70px;
+    resize:vertical;
+}
+
+.checkout-summary{
+    background:#f7f7f7;
+    border-radius:8px;
+    padding:12px;
+    margin:8px 0;
+}
+
+.checkout-summary div{
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+}
+
+.payment-note{
+    border-radius:8px;
+    background:#fff8df;
+    color:#6b5200;
+    padding:10px;
+    font-size:13px;
+    line-height:1.45;
+}
+
+.payment-panel{
+    display:none;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:12px;
+}
+
+.payment-panel.active{
+    display:grid;
+    gap:10px;
+}
+
+.upi-qr{
+    width:190px;
+    height:190px;
+    display:block;
+    margin:0 auto;
+    border:1px solid #eee;
+}
+
+.upi-details{
+    text-align:center;
+    overflow-wrap:anywhere;
+    font-size:14px;
+}
+
+.card-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.place-order-btn{
+    border:none;
+    background:#0c831f;
+    color:white;
+    border-radius:8px;
+    padding:13px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.order-success{
+    text-align:center;
+    padding:30px 10px;
+}
+
+.order-success h2{
+    color:#0c831f;
+    margin:10px 0;
+}
+
+.order-pending-status{
+    display:inline-block;
+    padding:8px 14px;
+    border-radius:999px;
+    background:#fff4d6;
+    color:#805800;
+    font-weight:700;
+}
+
+.order-success button{
+    border:none;
+    background:#0c831f;
+    color:white;
+    border-radius:8px;
+    padding:11px 18px;
+    margin-top:15px;
+    cursor:pointer;
+}
+
+@media(max-width:600px){
+    header{padding:12px;gap:8px}.logo{font-size:20px}.search-box{margin:0}
+    .cart-btn{padding:10px;white-space:nowrap}.banner{margin:12px;padding:28px 15px}
+    .location-btn{min-width:44px;padding:8px}.location-btn strong{display:none}
+    .account-btn{padding:9px}
+    .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+    .card{padding:10px}
+    .card img,.product-icon{height:140px}
+    .product-icon{font-size:58px}
+    .product-card-quantity{width:102px;height:40px}
+    .product-card-quantity button{width:34px;height:40px}
+    .add-btn{min-width:76px;height:40px;padding:0 12px;font-size:13px}
+    .card h3{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Blinkit</div>
+
+    <button class="location-btn" id="locationButton" type="button" aria-label="Change delivery location">
+        <small>Deliver to</small>
+        <strong id="locationText">Set location</strong>
+    </button>
+    <button class="account-btn" id="accountButton" type="button">My Account</button>
+
+    <div class="search-box">
+        <input type="text" placeholder="Search groceries, fruits, vegetables...">
+    </div>
+
+    <button class="cart-btn" id="cartButton" type="button" aria-label="Open cart">
+        🛒 Cart (<span id="count">0</span>)
+    </button>
+</header>
+
+<section class="banner">
+    <h1>Delivery in 10 Minutes</h1>
+    <p>Fresh groceries at your doorstep</p>
+</section>
+<p class="catalog-note">Sample catalog: products, sizes, prices, and availability are illustrative and vary by location.</p>
+
+<section class="categories">
+    <div class="category active" data-category="all">All</div>
+    <div class="category" data-category="fruits">🍎 Fruits</div>
+    <div class="category" data-category="dairy">🥛 Dairy</div>
+    <div class="category" data-category="snacks">🍪 Snacks</div>
+    <div class="category" data-category="drinks">🥤 Drinks</div>
+    <div class="category" data-category="personal-care">🧴 Personal Care</div>
+    <div class="category" data-category="vegetables">🥬 Vegetables</div>
+    <div class="category" data-category="staples">🌾 Staples</div>
+    <div class="category" data-category="bakery">🍞 Bakery</div>
+    <div class="category" data-category="breakfast">🥣 Breakfast</div>
+    <div class="category" data-category="frozen">🧊 Frozen</div>
+    <div class="category" data-category="household">🧹 Household</div>
+    <div class="category" data-category="baby-care">🍼 Baby Care</div>
+</section>
+
+<section class="products">
+
+    <div class="card" data-category="fruits" data-name="fresh bananas">
+        <img src="https://images.unsplash.com/photo-1574226516831-e1dff420e37f?w=500" alt="">
+        <h3>Fresh Bananas</h3>
+        <p class="price">₹40</p>
+        <button class="add-btn" type="button" data-id="bananas" data-name="Fresh Bananas" data-price="40">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="dairy" data-name="milk 1l">
+        <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500" alt="">
+        <h3>Milk 1L</h3>
+        <p class="price">₹65</p>
+        <button class="add-btn" type="button" data-id="milk" data-name="Milk 1L" data-price="65">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="snacks" data-name="cookies pack">
+        <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500" alt="">
+        <h3>Cookies Pack</h3>
+        <p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="cookies" data-name="Cookies Pack" data-price="99">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="drinks" data-name="cold drink">
+        <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500" alt="">
+        <h3>Cold Drink</h3>
+        <p class="price">₹45</p>
+        <button class="add-btn" type="button" data-id="cold-drink" data-name="Cold Drink" data-price="45">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="fruits" data-name="red apples">
+        <div class="product-icon" role="img" aria-label="Apples">🍎</div>
+        <h3>Red Apples (4 pcs)</h3><p class="price">₹149</p>
+        <button class="add-btn" type="button" data-id="red-apples" data-name="Red Apples (4 pcs)" data-price="149">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="alphonso mango">
+        <div class="product-icon" role="img" aria-label="Mango">🥭</div>
+        <h3>Alphonso Mango (1 kg)</h3><p class="price">₹199</p>
+        <button class="add-btn" type="button" data-id="alphonso-mango" data-name="Alphonso Mango (1 kg)" data-price="199">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="green grapes">
+        <div class="product-icon" role="img" aria-label="Grapes">🍇</div>
+        <h3>Green Grapes (500 g)</h3><p class="price">₹79</p>
+        <button class="add-btn" type="button" data-id="green-grapes" data-name="Green Grapes (500 g)" data-price="79">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="oranges">
+        <div class="product-icon" role="img" aria-label="Oranges">🍊</div>
+        <h3>Oranges (1 kg)</h3><p class="price">₹89</p>
+        <button class="add-btn" type="button" data-id="oranges" data-name="Oranges (1 kg)" data-price="89">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="watermelon">
+        <div class="product-icon" role="img" aria-label="Watermelon">🍉</div>
+        <h3>Watermelon (1 pc)</h3><p class="price">₹59</p>
+        <button class="add-btn" type="button" data-id="watermelon" data-name="Watermelon (1 pc)" data-price="59">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="kiwi">
+        <div class="product-icon" role="img" aria-label="Kiwi">🥝</div>
+        <h3>Kiwi (3 pcs)</h3><p class="price">₹120</p>
+        <button class="add-btn" type="button" data-id="kiwi" data-name="Kiwi (3 pcs)" data-price="120">Add to Cart</button>
+    </div>
+    <div class="card" data-category="fruits" data-name="strawberries">
+        <div class="product-icon" role="img" aria-label="Strawberries">🍓</div>
+        <h3>Strawberries (250 g)</h3><p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="strawberries" data-name="Strawberries (250 g)" data-price="99">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="vegetables" data-name="onions">
+        <div class="product-icon" role="img" aria-label="Onions">🧅</div>
+        <h3>Onions (1 kg)</h3><p class="price">₹40</p>
+        <button class="add-btn" type="button" data-id="onions" data-name="Onions (1 kg)" data-price="40">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="potatoes">
+        <div class="product-icon" role="img" aria-label="Potatoes">🥔</div>
+        <h3>Potatoes (1 kg)</h3><p class="price">₹35</p>
+        <button class="add-btn" type="button" data-id="potatoes" data-name="Potatoes (1 kg)" data-price="35">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="tomatoes">
+        <div class="product-icon" role="img" aria-label="Tomatoes">🍅</div>
+        <h3>Tomatoes (500 g)</h3><p class="price">₹25</p>
+        <button class="add-btn" type="button" data-id="tomatoes" data-name="Tomatoes (500 g)" data-price="25">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="spinach">
+        <div class="product-icon" role="img" aria-label="Spinach">🥬</div>
+        <h3>Fresh Spinach (1 bunch)</h3><p class="price">₹30</p>
+        <button class="add-btn" type="button" data-id="spinach" data-name="Fresh Spinach (1 bunch)" data-price="30">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="cucumber">
+        <div class="product-icon" role="img" aria-label="Cucumber">🥒</div>
+        <h3>Cucumber (500 g)</h3><p class="price">₹35</p>
+        <button class="add-btn" type="button" data-id="cucumber" data-name="Cucumber (500 g)" data-price="35">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="capsicum">
+        <div class="product-icon" role="img" aria-label="Capsicum">🫑</div>
+        <h3>Capsicum (500 g)</h3><p class="price">₹42</p>
+        <button class="add-btn" type="button" data-id="capsicum" data-name="Capsicum (500 g)" data-price="42">Add to Cart</button>
+    </div>
+    <div class="card" data-category="vegetables" data-name="green peas">
+        <div class="product-icon" role="img" aria-label="Green peas">🫛</div>
+        <h3>Green Peas (500 g)</h3><p class="price">₹45</p>
+        <button class="add-btn" type="button" data-id="green-peas" data-name="Green Peas (500 g)" data-price="45">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="dairy" data-name="plain curd">
+        <div class="product-icon" role="img" aria-label="Curd">🥣</div>
+        <h3>Plain Curd (400 g)</h3><p class="price">₹35</p>
+        <button class="add-btn" type="button" data-id="curd" data-name="Plain Curd (400 g)" data-price="35">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="paneer">
+        <div class="product-icon" role="img" aria-label="Paneer">🧀</div>
+        <h3>Paneer (200 g)</h3><p class="price">₹89</p>
+        <button class="add-btn" type="button" data-id="paneer" data-name="Paneer (200 g)" data-price="89">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="butter">
+        <div class="product-icon" role="img" aria-label="Butter">🧈</div>
+        <h3>Butter (100 g)</h3><p class="price">₹58</p>
+        <button class="add-btn" type="button" data-id="butter" data-name="Butter (100 g)" data-price="58">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="cheese slices">
+        <div class="product-icon" role="img" aria-label="Cheese">🧀</div>
+        <h3>Cheese Slices (10 pcs)</h3><p class="price">₹135</p>
+        <button class="add-btn" type="button" data-id="cheese-slices" data-name="Cheese Slices (10 pcs)" data-price="135">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="eggs">
+        <div class="product-icon" role="img" aria-label="Eggs">🥚</div>
+        <h3>White Eggs (6 pcs)</h3><p class="price">₹55</p>
+        <button class="add-btn" type="button" data-id="eggs" data-name="White Eggs (6 pcs)" data-price="55">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="greek yogurt">
+        <div class="product-icon" role="img" aria-label="Yogurt">🥣</div>
+        <h3>Greek Yogurt (400 g)</h3><p class="price">₹85</p>
+        <button class="add-btn" type="button" data-id="greek-yogurt" data-name="Greek Yogurt (400 g)" data-price="85">Add to Cart</button>
+    </div>
+    <div class="card" data-category="dairy" data-name="mozzarella cheese">
+        <div class="product-icon" role="img" aria-label="Mozzarella cheese">🧀</div>
+        <h3>Mozzarella Cheese (200 g)</h3><p class="price">₹115</p>
+        <button class="add-btn" type="button" data-id="mozzarella-cheese" data-name="Mozzarella Cheese (200 g)" data-price="115">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="staples" data-name="whole wheat atta">
+        <div class="product-icon" role="img" aria-label="Wheat flour">🌾</div>
+        <h3>Whole Wheat Atta (5 kg)</h3><p class="price">₹270</p>
+        <button class="add-btn" type="button" data-id="atta" data-name="Whole Wheat Atta (5 kg)" data-price="270">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="basmati rice">
+        <div class="product-icon" role="img" aria-label="Rice">🍚</div>
+        <h3>Basmati Rice (1 kg)</h3><p class="price">₹120</p>
+        <button class="add-btn" type="button" data-id="basmati-rice" data-name="Basmati Rice (1 kg)" data-price="120">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="toor dal">
+        <div class="product-icon" role="img" aria-label="Lentils">🫘</div>
+        <h3>Toor Dal (1 kg)</h3><p class="price">₹155</p>
+        <button class="add-btn" type="button" data-id="toor-dal" data-name="Toor Dal (1 kg)" data-price="155">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="sugar">
+        <div class="product-icon" role="img" aria-label="Sugar">🧂</div>
+        <h3>Sugar (1 kg)</h3><p class="price">₹50</p>
+        <button class="add-btn" type="button" data-id="sugar" data-name="Sugar (1 kg)" data-price="50">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="sunflower oil">
+        <div class="product-icon" role="img" aria-label="Cooking oil">🫗</div>
+        <h3>Sunflower Oil (1 L)</h3><p class="price">₹145</p>
+        <button class="add-btn" type="button" data-id="sunflower-oil" data-name="Sunflower Oil (1 L)" data-price="145">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="chana dal">
+        <div class="product-icon" role="img" aria-label="Chana dal">🫘</div>
+        <h3>Chana Dal (1 kg)</h3><p class="price">₹95</p>
+        <button class="add-btn" type="button" data-id="chana-dal" data-name="Chana Dal (1 kg)" data-price="95">Add to Cart</button>
+    </div>
+    <div class="card" data-category="staples" data-name="poha">
+        <div class="product-icon" role="img" aria-label="Poha">🌾</div>
+        <h3>Poha (1 kg)</h3><p class="price">₹65</p>
+        <button class="add-btn" type="button" data-id="poha" data-name="Poha (1 kg)" data-price="65">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="snacks" data-name="potato chips">
+        <div class="product-icon" role="img" aria-label="Potato chips">🥔</div>
+        <h3>Potato Chips (52 g)</h3><p class="price">₹20</p>
+        <button class="add-btn" type="button" data-id="potato-chips" data-name="Potato Chips (52 g)" data-price="20">Add to Cart</button>
+    </div>
+    <div class="card" data-category="snacks" data-name="spicy namkeen">
+        <div class="product-icon" role="img" aria-label="Namkeen">🥨</div>
+        <h3>Spicy Namkeen (200 g)</h3><p class="price">₹55</p>
+        <button class="add-btn" type="button" data-id="namkeen" data-name="Spicy Namkeen (200 g)" data-price="55">Add to Cart</button>
+    </div>
+    <div class="card" data-category="snacks" data-name="dark chocolate">
+        <div class="product-icon" role="img" aria-label="Chocolate">🍫</div>
+        <h3>Dark Chocolate (100 g)</h3><p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="dark-chocolate" data-name="Dark Chocolate (100 g)" data-price="99">Add to Cart</button>
+    </div>
+    <div class="card" data-category="snacks" data-name="instant noodles">
+        <div class="product-icon" role="img" aria-label="Instant noodles">🍜</div>
+        <h3>Instant Noodles (4 pack)</h3><p class="price">₹60</p>
+        <button class="add-btn" type="button" data-id="instant-noodles" data-name="Instant Noodles (4 pack)" data-price="60">Add to Cart</button>
+    </div>
+    <div class="card" data-category="snacks" data-name="salted peanuts">
+        <div class="product-icon" role="img" aria-label="Peanuts">🥜</div>
+        <h3>Salted Peanuts (200 g)</h3><p class="price">₹60</p>
+        <button class="add-btn" type="button" data-id="salted-peanuts" data-name="Salted Peanuts (200 g)" data-price="60">Add to Cart</button>
+    </div>
+    <div class="card" data-category="snacks" data-name="popcorn">
+        <div class="product-icon" role="img" aria-label="Popcorn">🍿</div>
+        <h3>Popcorn (100 g)</h3><p class="price">₹35</p>
+        <button class="add-btn" type="button" data-id="popcorn" data-name="Popcorn (100 g)" data-price="35">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="drinks" data-name="orange juice">
+        <div class="product-icon" role="img" aria-label="Orange juice">🧃</div>
+        <h3>Orange Juice (1 L)</h3><p class="price">₹110</p>
+        <button class="add-btn" type="button" data-id="orange-juice" data-name="Orange Juice (1 L)" data-price="110">Add to Cart</button>
+    </div>
+    <div class="card" data-category="drinks" data-name="mineral water">
+        <div class="product-icon" role="img" aria-label="Water bottle">💧</div>
+        <h3>Mineral Water (1 L)</h3><p class="price">₹20</p>
+        <button class="add-btn" type="button" data-id="mineral-water" data-name="Mineral Water (1 L)" data-price="20">Add to Cart</button>
+    </div>
+    <div class="card" data-category="drinks" data-name="tea">
+        <div class="product-icon" role="img" aria-label="Tea">🍵</div>
+        <h3>Tea Leaves (250 g)</h3><p class="price">₹145</p>
+        <button class="add-btn" type="button" data-id="tea-leaves" data-name="Tea Leaves (250 g)" data-price="145">Add to Cart</button>
+    </div>
+    <div class="card" data-category="drinks" data-name="lemon soda">
+        <div class="product-icon" role="img" aria-label="Lemon drink">🍋</div>
+        <h3>Lemon Soda (250 ml)</h3><p class="price">₹30</p>
+        <button class="add-btn" type="button" data-id="lemon-soda" data-name="Lemon Soda (250 ml)" data-price="30">Add to Cart</button>
+    </div>
+    <div class="card" data-category="drinks" data-name="coconut water">
+        <div class="product-icon" role="img" aria-label="Coconut">🥥</div>
+        <h3>Coconut Water (200 ml)</h3><p class="price">₹45</p>
+        <button class="add-btn" type="button" data-id="coconut-water" data-name="Coconut Water (200 ml)" data-price="45">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="bakery" data-name="white bread">
+        <div class="product-icon" role="img" aria-label="Bread">🍞</div>
+        <h3>White Bread (400 g)</h3><p class="price">₹40</p>
+        <button class="add-btn" type="button" data-id="white-bread" data-name="White Bread (400 g)" data-price="40">Add to Cart</button>
+    </div>
+    <div class="card" data-category="bakery" data-name="pav buns">
+        <div class="product-icon" role="img" aria-label="Pav buns">🥯</div>
+        <h3>Pav Buns (6 pcs)</h3><p class="price">₹35</p>
+        <button class="add-btn" type="button" data-id="pav-buns" data-name="Pav Buns (6 pcs)" data-price="35">Add to Cart</button>
+    </div>
+    <div class="card" data-category="bakery" data-name="chocolate cake">
+        <div class="product-icon" role="img" aria-label="Cake">🎂</div>
+        <h3>Chocolate Cake (500 g)</h3><p class="price">₹199</p>
+        <button class="add-btn" type="button" data-id="chocolate-cake" data-name="Chocolate Cake (500 g)" data-price="199">Add to Cart</button>
+    </div>
+    <div class="card" data-category="bakery" data-name="multigrain bread">
+        <div class="product-icon" role="img" aria-label="Bread">🍞</div>
+        <h3>Multigrain Bread (400 g)</h3><p class="price">₹55</p>
+        <button class="add-btn" type="button" data-id="multigrain-bread" data-name="Multigrain Bread (400 g)" data-price="55">Add to Cart</button>
+    </div>
+    <div class="card" data-category="bakery" data-name="croissants">
+        <div class="product-icon" role="img" aria-label="Croissants">🥐</div>
+        <h3>Croissants (2 pcs)</h3><p class="price">₹80</p>
+        <button class="add-btn" type="button" data-id="croissants" data-name="Croissants (2 pcs)" data-price="80">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="breakfast" data-name="rolled oats">
+        <div class="product-icon" role="img" aria-label="Oats">🥣</div>
+        <h3>Rolled Oats (500 g)</h3><p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="rolled-oats" data-name="Rolled Oats (500 g)" data-price="99">Add to Cart</button>
+    </div>
+    <div class="card" data-category="breakfast" data-name="corn flakes">
+        <div class="product-icon" role="img" aria-label="Cereal">🥣</div>
+        <h3>Corn Flakes (500 g)</h3><p class="price">₹175</p>
+        <button class="add-btn" type="button" data-id="corn-flakes" data-name="Corn Flakes (500 g)" data-price="175">Add to Cart</button>
+    </div>
+    <div class="card" data-category="breakfast" data-name="muesli">
+        <div class="product-icon" role="img" aria-label="Muesli">🥣</div>
+        <h3>Muesli (500 g)</h3><p class="price">₹199</p>
+        <button class="add-btn" type="button" data-id="muesli" data-name="Muesli (500 g)" data-price="199">Add to Cart</button>
+    </div>
+    <div class="card" data-category="breakfast" data-name="honey">
+        <div class="product-icon" role="img" aria-label="Honey">🍯</div>
+        <h3>Honey (250 g)</h3><p class="price">₹120</p>
+        <button class="add-btn" type="button" data-id="honey" data-name="Honey (250 g)" data-price="120">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="frozen" data-name="frozen green peas">
+        <div class="product-icon" role="img" aria-label="Frozen peas">🫛</div>
+        <h3>Frozen Green Peas (500 g)</h3><p class="price">₹80</p>
+        <button class="add-btn" type="button" data-id="frozen-peas" data-name="Frozen Green Peas (500 g)" data-price="80">Add to Cart</button>
+    </div>
+    <div class="card" data-category="frozen" data-name="vanilla ice cream">
+        <div class="product-icon" role="img" aria-label="Ice cream">🍨</div>
+        <h3>Vanilla Ice Cream (500 ml)</h3><p class="price">₹120</p>
+        <button class="add-btn" type="button" data-id="vanilla-ice-cream" data-name="Vanilla Ice Cream (500 ml)" data-price="120">Add to Cart</button>
+    </div>
+    <div class="card" data-category="frozen" data-name="frozen corn">
+        <div class="product-icon" role="img" aria-label="Frozen corn">🌽</div>
+        <h3>Frozen Corn (500 g)</h3><p class="price">₹75</p>
+        <button class="add-btn" type="button" data-id="frozen-corn" data-name="Frozen Corn (500 g)" data-price="75">Add to Cart</button>
+    </div>
+    <div class="card" data-category="frozen" data-name="french fries">
+        <div class="product-icon" role="img" aria-label="French fries">🍟</div>
+        <h3>French Fries (400 g)</h3><p class="price">₹110</p>
+        <button class="add-btn" type="button" data-id="french-fries" data-name="French Fries (400 g)" data-price="110">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="personal-care" data-name="bathing soap">
+        <div class="product-icon" role="img" aria-label="Soap">🧼</div>
+        <h3>Bathing Soap (4 pack)</h3><p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="bathing-soap" data-name="Bathing Soap (4 pack)" data-price="99">Add to Cart</button>
+    </div>
+    <div class="card" data-category="personal-care" data-name="shampoo">
+        <div class="product-icon" role="img" aria-label="Shampoo">🧴</div>
+        <h3>Shampoo (180 ml)</h3><p class="price">₹130</p>
+        <button class="add-btn" type="button" data-id="shampoo" data-name="Shampoo (180 ml)" data-price="130">Add to Cart</button>
+    </div>
+    <div class="card" data-category="personal-care" data-name="toothpaste">
+        <div class="product-icon" role="img" aria-label="Toothpaste">🪥</div>
+        <h3>Toothpaste (150 g)</h3><p class="price">₹89</p>
+        <button class="add-btn" type="button" data-id="toothpaste" data-name="Toothpaste (150 g)" data-price="89">Add to Cart</button>
+    </div>
+    <div class="card" data-category="personal-care" data-name="handwash">
+        <div class="product-icon" role="img" aria-label="Handwash">🧴</div>
+        <h3>Handwash (250 ml)</h3><p class="price">₹75</p>
+        <button class="add-btn" type="button" data-id="handwash" data-name="Handwash (250 ml)" data-price="75">Add to Cart</button>
+    </div>
+    <div class="card" data-category="personal-care" data-name="face wash">
+        <div class="product-icon" role="img" aria-label="Face wash">🧼</div>
+        <h3>Face Wash (100 ml)</h3><p class="price">₹125</p>
+        <button class="add-btn" type="button" data-id="face-wash" data-name="Face Wash (100 ml)" data-price="125">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="household" data-name="laundry detergent">
+        <div class="product-icon" role="img" aria-label="Laundry detergent">🧺</div>
+        <h3>Laundry Detergent (1 kg)</h3><p class="price">₹150</p>
+        <button class="add-btn" type="button" data-id="laundry-detergent" data-name="Laundry Detergent (1 kg)" data-price="150">Add to Cart</button>
+    </div>
+    <div class="card" data-category="household" data-name="dishwash liquid">
+        <div class="product-icon" role="img" aria-label="Dishwashing liquid">🧽</div>
+        <h3>Dishwash Liquid (500 ml)</h3><p class="price">₹105</p>
+        <button class="add-btn" type="button" data-id="dishwash-liquid" data-name="Dishwash Liquid (500 ml)" data-price="105">Add to Cart</button>
+    </div>
+    <div class="card" data-category="household" data-name="tissue paper">
+        <div class="product-icon" role="img" aria-label="Tissues">🧻</div>
+        <h3>Facial Tissues (100 pulls)</h3><p class="price">₹65</p>
+        <button class="add-btn" type="button" data-id="facial-tissues" data-name="Facial Tissues (100 pulls)" data-price="65">Add to Cart</button>
+    </div>
+    <div class="card" data-category="household" data-name="floor cleaner">
+        <div class="product-icon" role="img" aria-label="Cleaning bottle">🧴</div>
+        <h3>Floor Cleaner (1 L)</h3><p class="price">₹120</p>
+        <button class="add-btn" type="button" data-id="floor-cleaner" data-name="Floor Cleaner (1 L)" data-price="120">Add to Cart</button>
+    </div>
+    <div class="card" data-category="household" data-name="garbage bags">
+        <div class="product-icon" role="img" aria-label="Garbage bags">🗑️</div>
+        <h3>Garbage Bags (30 pcs)</h3><p class="price">₹85</p>
+        <button class="add-btn" type="button" data-id="garbage-bags" data-name="Garbage Bags (30 pcs)" data-price="85">Add to Cart</button>
+    </div>
+
+    <div class="card" data-category="baby-care" data-name="baby diapers">
+        <div class="product-icon" role="img" aria-label="Baby care">🍼</div>
+        <h3>Baby Diapers (20 pcs)</h3><p class="price">₹299</p>
+        <button class="add-btn" type="button" data-id="baby-diapers" data-name="Baby Diapers (20 pcs)" data-price="299">Add to Cart</button>
+    </div>
+    <div class="card" data-category="baby-care" data-name="baby wipes">
+        <div class="product-icon" role="img" aria-label="Baby wipes">🧻</div>
+        <h3>Baby Wipes (72 pcs)</h3><p class="price">₹99</p>
+        <button class="add-btn" type="button" data-id="baby-wipes" data-name="Baby Wipes (72 pcs)" data-price="99">Add to Cart</button>
+    </div>
+    <div class="card" data-category="baby-care" data-name="baby lotion">
+        <div class="product-icon" role="img" aria-label="Baby lotion">🧴</div>
+        <h3>Baby Lotion (200 ml)</h3><p class="price">₹180</p>
+        <button class="add-btn" type="button" data-id="baby-lotion" data-name="Baby Lotion (200 ml)" data-price="180">Add to Cart</button>
+    </div>
+
+</section>
+
+<div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Shopping cart">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-btn" id="closeCart" type="button" aria-label="Close cart">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+            <button class="checkout-btn" id="checkoutButton" type="button" disabled>Proceed to Checkout</button>
+        </div>
+    </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="location-overlay" id="locationOverlay" aria-hidden="true">
+    <div class="location-modal" role="dialog" aria-modal="true" aria-label="Choose delivery location">
+        <h2>Choose location</h2>
+        <input id="locationInput" type="text" placeholder="Enter area, landmark or pincode" maxlength="100">
+        <div class="location-actions">
+            <button class="use-location-btn" id="useLocationButton" type="button">📍 Use current location</button>
+            <button class="save-location-btn" id="saveLocationButton" type="button">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="checkout-overlay" id="checkoutOverlay" aria-hidden="true">
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+        <div class="checkout-title">
+            <h2>Checkout</h2>
+            <button class="close-btn" id="closeCheckout" type="button" aria-label="Close checkout">×</button>
+        </div>
+        <form class="checkout-form" id="checkoutForm">
+            <div class="delivery-address-row">
+                <textarea id="customerAddress" name="address" placeholder="Delivery address" maxlength="200" required></textarea>
+                <button class="change-address-btn" id="changeCheckoutAddress" type="button">Change delivery location</button>
+            </div>
+            <select id="paymentMethod" name="payment" required>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="Manual UPI">Pay with UPI (manual verification)</option>
+            </select>
+            <div class="payment-note">
+                UPI transfers are not verified automatically. Confirm the displayed payee and amount in your UPI app.
+                The order stays unpaid until the store owner verifies the transfer.
+            </div>
+            <div class="checkout-summary">
+                <div><span>Items</span><strong id="checkoutItemCount">0</strong></div>
+                <div><span>Total</span><strong id="checkoutTotal">₹0</strong></div>
+            </div>
+            <button class="place-order-btn" type="submit">Place Order</button>
+        </form>
+    </div>
+</div>
+
+<div class="profile-overlay" id="profileOverlay" aria-hidden="true">
+    <section class="profile-modal" role="dialog" aria-modal="true" aria-label="Customer profile">
+        <div class="checkout-title">
+            <h2>My Account</h2>
+            <button class="close-btn" id="closeProfile" type="button" aria-label="Close account">×</button>
+        </div>
+        <p>Your name and phone are saved after SMS verification. Delivery addresses and orders are saved when you place an order. Read the <a href="privacy.php" target="_blank" rel="noopener">Privacy Notice</a>.</p>
+        <form class="profile-form" id="profileForm">
+            <div id="profileDetailsFields" class="profile-form">
+                <input id="profileName" type="text" placeholder="Full name" maxlength="60" autocomplete="name" required>
+                <input id="profilePhone" type="tel" placeholder="10-digit phone number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" autocomplete="tel" required>
+            </div>
+            <label class="profile-consent">
+                <input id="profileConsent" type="checkbox" required>
+                <span>I have read the <a href="privacy.php" target="_blank" rel="noopener">Privacy Notice</a> and agree to the collection and use of my details for phone verification, account service and order handling.</span>
+            </label>
+            <p id="profileOtpStatus" class="payment-note" hidden></p>
+            <div class="profile-otp" id="profileOtpPanel">
+                <input id="profileOtp" type="text" placeholder="6-digit OTP" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code">
+                <button id="editProfileDetails" type="button">Change</button>
+                <button id="resendOtpButton" type="button">Resend</button>
+            </div>
+            <button class="profile-save-btn" id="profileSaveButton" type="submit">Enter your details</button>
+        </form>
+    </section>
+</div>
+
+<script>
+const cart = {};
+let activeCategory = "all";
+
+const cartOverlay = document.getElementById("cartOverlay");
+const cartItems = document.getElementById("cartItems");
+const cartTotal = document.getElementById("cartTotal");
+const countElement = document.getElementById("count");
+const checkoutButton = document.getElementById("checkoutButton");
+const toast = document.getElementById("toast");
+const locationText = document.getElementById("locationText");
+const customerAddress = document.getElementById("customerAddress");
+const profileOverlay = document.getElementById("profileOverlay");
+const profileForm = document.getElementById("profileForm");
+const profileDetailsFields = document.getElementById("profileDetailsFields");
+const profileName = document.getElementById("profileName");
+const profilePhone = document.getElementById("profilePhone");
+const profileConsent = document.getElementById("profileConsent");
+const profileOtpPanel = document.getElementById("profileOtpPanel");
+const profileOtp = document.getElementById("profileOtp");
+const profileOtpStatus = document.getElementById("profileOtpStatus");
+const profileSaveButton = document.getElementById("profileSaveButton");
+const resendOtpButton = document.getElementById("resendOtpButton");
+const editProfileDetailsButton = document.getElementById("editProfileDetails");
+const accountButton = document.getElementById("accountButton");
+let customerProfile = null;
+let continueCheckoutAfterProfile = false;
+let otpRequestedFor = "";
+let currentPrivacyConsent = false;
+let csrfTokenPromise = null;
+
+try {
+    localStorage.removeItem("blinkitCustomerProfile");
+    localStorage.removeItem("blinkitDeliveryLocation");
+} catch (error) {
+    console.error("Unable to clear previously saved personal details from this browser.", error);
+}
+
+function updateAccountButton() {
+    accountButton.textContent = customerProfile
+        ? `Hi, ${customerProfile.name.split(/\s+/)[0]}`
+        : "My Account";
+}
+
+function getCsrfToken() {
+    if (!csrfTokenPromise) {
+        csrfTokenPromise = (async () => {
+            const response = await fetch("csrf.php", {
+                method: "GET",
+                cache: "no-store"
+            });
+            const result = await response.json();
+            if (!response.ok || typeof result.csrf_token !== "string") {
+                throw new Error(result.message || "Could not start a secure session");
+            }
+
+            if (result.customer &&
+                typeof result.customer.name === "string" &&
+                typeof result.customer.phone === "string" &&
+                result.customer.name.trim() &&
+                /^[0-9]{10}$/.test(result.customer.phone)) {
+                customerProfile = {
+                    name: result.customer.name.trim(),
+                    phone: result.customer.phone
+                };
+            } else {
+                customerProfile = null;
+            }
+            currentPrivacyConsent = result.consent_current === true;
+            updateAccountButton();
+            return result.csrf_token;
+        })().catch(error => {
+            csrfTokenPromise = null;
+            throw error;
+        });
+    }
+
+    return csrfTokenPromise;
+}
+
+async function getApiHeaders() {
+    return {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": await getCsrfToken()
+    };
+}
+
+function openProfile() {
+    profileName.value = customerProfile ? customerProfile.name : "";
+    profilePhone.value = customerProfile ? customerProfile.phone : "";
+    profileConsent.checked = currentPrivacyConsent;
+    profileDetailsFields.hidden = false;
+    profileName.required = true;
+    profilePhone.required = true;
+    profileOtp.value = "";
+    profileOtpPanel.classList.remove("active");
+    profileOtpStatus.hidden = true;
+    profileSaveButton.textContent = "Enter your details";
+    otpRequestedFor = "";
+    profileOverlay.classList.add("open");
+    profileOverlay.setAttribute("aria-hidden", "false");
+    profileName.focus();
+}
+
+function closeProfile() {
+    profileOverlay.classList.remove("open");
+    profileOverlay.setAttribute("aria-hidden", "true");
+    accountButton.focus();
+}
+
+updateAccountButton();
+getCsrfToken().catch(error => console.error("Unable to initialize the secure customer session.", error));
+if (new URLSearchParams(window.location.search).get("account") === "1") openProfile();
+accountButton.addEventListener("click", openProfile);
+document.getElementById("closeProfile").addEventListener("click", () => {
+    continueCheckoutAfterProfile = false;
+    closeProfile();
+});
+profileOverlay.addEventListener("click", event => {
+    if (event.target === profileOverlay) {
+        continueCheckoutAfterProfile = false;
+        closeProfile();
+    }
+});
+
+async function sendProfileOtp() {
+    const name = profileName.value.trim();
+    const phone = profilePhone.value.trim();
+    if (!profileConsent.checked) {
+        showToast("Read and accept the Privacy Notice before continuing");
+        return;
+    }
+    if (!name || !/^[0-9]{10}$/.test(phone)) {
+        showToast("Enter your name and a valid 10-digit phone number");
+        return;
+    }
+
+    const requestKey = `${name}:${phone}`;
+    if (otpRequestedFor === requestKey && profileOtpPanel.classList.contains("active")) return;
+
+    profileSaveButton.disabled = true;
+    try {
+        const response = await fetch("otp.php", {
+            method: "POST",
+            headers: await getApiHeaders(),
+            body: JSON.stringify({ action: "send", name, phone, consent: true })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "OTP could not be sent");
+
+        otpRequestedFor = requestKey;
+        profileOtp.value = "";
+        profileDetailsFields.hidden = true;
+        profileName.required = false;
+        profilePhone.required = false;
+        profileOtpPanel.classList.add("active");
+        profileOtpStatus.hidden = false;
+        profileOtpStatus.textContent = result.dev_otp
+            ? `Local testing mode: enter OTP ${result.dev_otp}. It expires in five minutes.`
+            : "A six-digit verification code was sent by SMS. It expires in five minutes.";
+        profileSaveButton.textContent = "Verify & Save";
+        profileSaveButton.disabled = false;
+        profileOtp.focus();
+        showToast("OTP sent");
+    } catch (error) {
+        profileSaveButton.disabled = false;
+        showToast(error.message);
+    }
+}
+
+function maybeSendProfileOtp() {
+    const requestKey = `${profileName.value.trim()}:${profilePhone.value.trim()}`;
+    if (otpRequestedFor && otpRequestedFor !== requestKey) {
+        otpRequestedFor = "";
+        profileOtpPanel.classList.remove("active");
+        profileOtpStatus.hidden = true;
+        profileSaveButton.textContent = "Send OTP";
+        profileDetailsFields.hidden = false;
+        profileName.required = true;
+        profilePhone.required = true;
+    }
+
+    if (profileConsent.checked &&
+        profileName.value.trim() &&
+        /^[0-9]{10}$/.test(profilePhone.value.trim())) {
+        sendProfileOtp();
+    }
+}
+
+profileName.addEventListener("input", maybeSendProfileOtp);
+profilePhone.addEventListener("input", maybeSendProfileOtp);
+profileConsent.addEventListener("change", async () => {
+    if (!profileConsent.checked) {
+        const hasVerifiedCustomer = Boolean(customerProfile);
+        currentPrivacyConsent = false;
+        otpRequestedFor = "";
+        profileOtpPanel.classList.remove("active");
+        profileOtpStatus.hidden = true;
+        profileOtp.value = "";
+        profileDetailsFields.hidden = false;
+        profileName.required = true;
+        profilePhone.required = true;
+        profileSaveButton.textContent = "Send OTP";
+        if (hasVerifiedCustomer) {
+            profileConsent.disabled = true;
+            try {
+                const response = await fetch("otp.php", {
+                    method: "POST",
+                    headers: await getApiHeaders(),
+                    body: JSON.stringify({ action: "revoke" })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || "Consent withdrawal failed");
+
+                customerProfile = null;
+                profileName.value = "";
+                profilePhone.value = "";
+                updateAccountButton();
+                showToast("Privacy consent withdrawn");
+            } catch (error) {
+                showToast(error.message || "Could not record consent withdrawal");
+            } finally {
+                profileConsent.disabled = false;
+            }
+        }
+    } else {
+        maybeSendProfileOtp();
+    }
+});
+editProfileDetailsButton.addEventListener("click", () => {
+    otpRequestedFor = "";
+    profileOtpPanel.classList.remove("active");
+    profileOtpStatus.hidden = true;
+    profileSaveButton.textContent = "Send OTP";
+    profileDetailsFields.hidden = false;
+    profileName.required = true;
+    profilePhone.required = true;
+    profileOtp.value = "";
+    profilePhone.focus();
+});
+
+resendOtpButton.addEventListener("click", () => {
+    otpRequestedFor = "";
+    sendProfileOtp();
+});
+
+profileForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const profile = {
+        name: profileName.value.trim(),
+        phone: profilePhone.value.trim()
+    };
+
+    if (!profile.name || !/^[0-9]{10}$/.test(profile.phone)) {
+        showToast("Enter your name and a valid 10-digit phone number");
+        return;
+    }
+    if (!profileConsent.checked) {
+        showToast("Read and accept the Privacy Notice before continuing");
+        return;
+    }
+
+    if (!profileOtpPanel.classList.contains("active")) {
+        await sendProfileOtp();
+        return;
+    }
+
+    if (!/^[0-9]{6}$/.test(profileOtp.value.trim())) {
+        showToast("Enter the 6-digit OTP");
+        return;
+    }
+
+    profileSaveButton.disabled = true;
+    try {
+        const response = await fetch("otp.php", {
+            method: "POST",
+            headers: await getApiHeaders(),
+            body: JSON.stringify({
+                action: "verify",
+                name: profile.name,
+                phone: profile.phone,
+                otp: profileOtp.value.trim(),
+                consent: true
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "OTP verification failed");
+
+        customerProfile = profile;
+        currentPrivacyConsent = true;
+        updateAccountButton();
+        closeProfile();
+        showToast("Account details saved");
+        if (continueCheckoutAfterProfile) {
+            continueCheckoutAfterProfile = false;
+            openCheckout();
+        }
+    } catch (error) {
+        showToast(error.message);
+    } finally {
+        profileSaveButton.disabled = false;
+    }
+});
+
+function openCart() {
+    cartOverlay.classList.add("open");
+    cartOverlay.setAttribute("aria-hidden", "false");
+}
+
+function closeCart() {
+    cartOverlay.classList.remove("open");
+    cartOverlay.setAttribute("aria-hidden", "true");
+    document.getElementById("cartButton").focus();
+}
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function addToCart(button) {
+    const id = button.dataset.id;
+    if (!cart[id]) {
+        cart[id] = {name: button.dataset.name, price: Number(button.dataset.price), quantity: 0};
+    }
+    cart[id].quantity++;
+    updateProductCardQuantity(id);
+    renderCart();
+    showToast(`${cart[id].name} added to cart`);
+}
+
+function updateProductCardQuantity(id) {
+    const addButton = document.querySelector(`.add-btn[data-id="${id}"]`);
+    if (!addButton) return;
+
+    const card = addButton.closest(".card");
+    const quantityControl = card.querySelector(".product-card-quantity");
+    const quantity = cart[id] ? cart[id].quantity : 0;
+    addButton.hidden = quantity > 0;
+    quantityControl.hidden = quantity === 0;
+    quantityControl.querySelector(".product-quantity-value").textContent = quantity;
+}
+
+function changeQuantity(id, change) {
+    if (!cart[id]) return;
+    cart[id].quantity += change;
+    if (cart[id].quantity <= 0) delete cart[id];
+    updateProductCardQuantity(id);
+    renderCart();
+}
+
+function renderCart() {
+    const entries = Object.entries(cart);
+    const itemCount = entries.reduce((sum, [, item]) => sum + item.quantity, 0);
+    const total = entries.reduce((sum, [, item]) => sum + item.price * item.quantity, 0);
+
+    countElement.textContent = itemCount;
+    cartTotal.textContent = `₹${total}`;
+    checkoutButton.disabled = itemCount === 0;
+
+    if (entries.length === 0) {
+        cartItems.innerHTML = '<p class="empty-cart">Your cart is empty</p>';
+        return;
+    }
+
+    cartItems.innerHTML = entries.map(([id, item]) => `
+        <div class="cart-item">
+            <div>
+                <strong>${item.name}</strong>
+                <div class="price">₹${item.price * item.quantity}</div>
+            </div>
+            <div class="quantity">
+                <button type="button" onclick="changeQuantity('${id}', -1)" aria-label="Decrease ${item.name}">−</button>
+                <span>${item.quantity}</span>
+                <button type="button" onclick="changeQuantity('${id}', 1)" aria-label="Increase ${item.name}">+</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function filterProducts() {
+    const query = document.querySelector(".search-box input").value.trim().toLowerCase();
+    document.querySelectorAll(".card").forEach(card => {
+        const categoryMatches = activeCategory === "all" || card.dataset.category === activeCategory;
+        const searchMatches = card.dataset.name.includes(query) ||
+            card.querySelector("h3").textContent.toLowerCase().includes(query);
+        card.style.display = categoryMatches && searchMatches ? "" : "none";
+    });
+}
+
+document.querySelectorAll(".card").forEach(card => {
+    const addButton = card.querySelector(".add-btn");
+    if (!addButton) return;
+
+    const id = addButton.dataset.id;
+    const visual = card.querySelector("img, .product-icon");
+    const productMedia = document.createElement("div");
+    productMedia.className = "product-media";
+    card.insertBefore(productMedia, visual);
+    productMedia.appendChild(visual);
+    addButton.textContent = "ADD";
+    addButton.setAttribute("aria-label", `Add ${addButton.dataset.name} to cart`);
+
+    const quantityControl = document.createElement("div");
+    quantityControl.className = "product-card-quantity";
+    quantityControl.hidden = true;
+    quantityControl.setAttribute("aria-label", `Quantity for ${addButton.dataset.name}`);
+
+    const decreaseButton = document.createElement("button");
+    decreaseButton.type = "button";
+    decreaseButton.textContent = "−";
+    decreaseButton.setAttribute("aria-label", `Remove one ${addButton.dataset.name}`);
+    decreaseButton.addEventListener("click", () => changeQuantity(id, -1));
+
+    const quantityValue = document.createElement("span");
+    quantityValue.className = "product-quantity-value";
+    quantityValue.setAttribute("aria-live", "polite");
+
+    const increaseButton = document.createElement("button");
+    increaseButton.type = "button";
+    increaseButton.textContent = "+";
+    increaseButton.setAttribute("aria-label", `Add one ${addButton.dataset.name}`);
+    increaseButton.addEventListener("click", () => changeQuantity(id, 1));
+
+    quantityControl.append(decreaseButton, quantityValue, increaseButton);
+    productMedia.append(quantityControl, addButton);
+});
+
+document.querySelectorAll(".add-btn").forEach(button => {
+    button.addEventListener("click", () => addToCart(button));
+});
+
+document.querySelectorAll(".category").forEach(category => {
+    category.addEventListener("click", () => {
+        document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
+        category.classList.add("active");
+        activeCategory = category.dataset.category;
+        filterProducts();
+    });
+});
+
+document.querySelector(".search-box input").addEventListener("input", filterProducts);
+document.getElementById("cartButton").addEventListener("click", openCart);
+document.getElementById("closeCart").addEventListener("click", closeCart);
+
+const locationButton = document.getElementById("locationButton");
+const locationOverlay = document.getElementById("locationOverlay");
+const locationInput = document.getElementById("locationInput");
+
+function openLocation() {
+    locationOverlay.classList.add("open");
+    locationOverlay.setAttribute("aria-hidden", "false");
+    locationInput.value = locationText.textContent === "Set location" ? "" : locationText.textContent;
+    locationInput.focus();
+}
+
+function closeLocation() {
+    locationOverlay.classList.remove("open");
+    locationOverlay.setAttribute("aria-hidden", "true");
+    if (checkoutOverlay.classList.contains("open")) {
+        document.getElementById("changeCheckoutAddress").focus();
+    } else {
+        locationButton.focus();
+    }
+}
+
+locationButton.addEventListener("click", openLocation);
+locationOverlay.addEventListener("click", event => {
+    if (event.target === locationOverlay) closeLocation();
+});
+
+document.getElementById("saveLocationButton").addEventListener("click", () => {
+    const location = locationInput.value.trim();
+    if (!location) {
+        showToast("Please enter a delivery location");
+        locationInput.focus();
+        return;
+    }
+    locationText.textContent = location;
+    customerAddress.value = location;
+    closeLocation();
+    showToast(`Delivery location set to ${location}`);
+});
+
+document.getElementById("useLocationButton").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        showToast("Location is not supported by this browser");
+        return;
+    }
+    showToast("Getting your current location...");
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const location = `${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`;
+            locationInput.value = location;
+            locationText.textContent = location;
+            customerAddress.value = location;
+            closeLocation();
+            showToast("Current location detected");
+        },
+        () => showToast("Unable to access your location")
+    );
+});
+
+locationInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") document.getElementById("saveLocationButton").click();
+});
+
+cartOverlay.addEventListener("click", event => {
+    if (event.target === cartOverlay) closeCart();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeCart();
+        closeLocation();
+        closeCheckout();
+        continueCheckoutAfterProfile = false;
+        closeProfile();
+    }
+});
+checkoutButton.addEventListener("click", () => {
+    closeCart();
+    if (!customerProfile) {
+        continueCheckoutAfterProfile = true;
+        openProfile();
+        showToast("Save your account details once to continue checkout");
+        return;
+    }
+    openCheckout();
+});
+
+const checkoutOverlay = document.getElementById("checkoutOverlay");
+const checkoutForm = document.getElementById("checkoutForm");
+const checkoutItemCount = document.getElementById("checkoutItemCount");
+const checkoutTotal = document.getElementById("checkoutTotal");
+const paymentMethod = document.getElementById("paymentMethod");
+const placeOrderButton = checkoutForm.querySelector(".place-order-btn");
+
+function updatePaymentFields() {
+    placeOrderButton.textContent = paymentMethod.value === "Cash on Delivery"
+        ? "Place Order"
+        : "Save Order & Show UPI Details";
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function showOrderSuccess(orderNumber, status, paymentDescription) {
+    checkoutForm.reset();
+    closeCheckout();
+    Object.keys(cart).forEach(id => delete cart[id]);
+    renderCart();
+    checkoutOverlay.innerHTML = `
+        <div class="checkout-modal order-success" role="status">
+            <div style="font-size:48px">✅</div>
+            <h2>Order received</h2>
+            <p>Order number: <strong>${orderNumber}</strong></p>
+            <p class="order-pending-status">Status: ${status === "pending" ? "Pending confirmation" : "Pending"}</p>
+            <p>Payment method: ${paymentDescription}</p>
+            <p>We’ve saved your order and are waiting for the store to confirm it.</p>
+            <button type="button" onclick="location.reload()">Continue Shopping</button>
+        </div>
+    `;
+    checkoutOverlay.classList.add("open");
+    checkoutOverlay.setAttribute("aria-hidden", "false");
+}
+
+function showManualUpiInstructions(order) {
+    const details = order.manual_upi;
+    checkoutForm.reset();
+    closeCheckout();
+    Object.keys(cart).forEach(id => delete cart[id]);
+    renderCart();
+    checkoutOverlay.innerHTML = `
+        <div class="checkout-modal order-success" role="status">
+            <h2>Order saved — payment pending</h2>
+            <p>Order number: <strong>${escapeHtml(order.order_number)}</strong></p>
+            <p>Amount: <strong>₹${escapeHtml(details.amount)}</strong></p>
+            <p>Payee: <strong>${escapeHtml(details.payee_name)}</strong></p>
+            <p>UPI ID: <strong>${escapeHtml(details.upi_id)}</strong></p>
+            <p><a href="${escapeHtml(details.payment_uri)}">Open your UPI app</a></p>
+            <p>Before paying, check that your UPI app shows the same payee and amount. Payment is not confirmed automatically; the order stays unpaid until the store owner verifies the transfer.</p>
+            <button type="button" onclick="location.reload()">Continue Shopping</button>
+        </div>
+    `;
+    checkoutOverlay.classList.add("open");
+    checkoutOverlay.setAttribute("aria-hidden", "false");
+}
+
+function openCheckout() {
+    const entries = Object.entries(cart);
+    if (entries.length === 0) return;
+    if (!customerProfile || !currentPrivacyConsent) {
+        continueCheckoutAfterProfile = true;
+        openProfile();
+        return;
+    }
+
+    const itemCount = entries.reduce((sum, [, item]) => sum + item.quantity, 0);
+    checkoutItemCount.textContent = itemCount;
+    checkoutTotal.textContent = cartTotal.textContent;
+    updatePaymentFields();
+
+    if (locationText.textContent !== "Set location") customerAddress.value = locationText.textContent;
+
+    checkoutOverlay.classList.add("open");
+    checkoutOverlay.setAttribute("aria-hidden", "false");
+    customerAddress.focus();
+}
+
+function closeCheckout() {
+    checkoutOverlay.classList.remove("open");
+    checkoutOverlay.setAttribute("aria-hidden", "true");
+    document.getElementById("cartButton").focus();
+}
+
+document.getElementById("closeCheckout").addEventListener("click", closeCheckout);
+document.getElementById("changeCheckoutAddress").addEventListener("click", openLocation);
+checkoutOverlay.addEventListener("click", event => {
+    if (event.target === checkoutOverlay) closeCheckout();
+});
+
+paymentMethod.addEventListener("change", updatePaymentFields);
+
+checkoutForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!customerProfile || !currentPrivacyConsent) {
+        closeCheckout();
+        continueCheckoutAfterProfile = true;
+        openProfile();
+        return;
+    }
+
+    const payment = paymentMethod.value;
+    const address = customerAddress.value.trim();
+    const items = Object.entries(cart).map(([id, item]) => ({
+        id,
+        quantity: item.quantity
+    }));
+    placeOrderButton.disabled = true;
+    try {
+        const response = await fetch("order.php", {
+            method: "POST",
+            headers: await getApiHeaders(),
+            body: JSON.stringify({
+                address,
+                payment,
+                items
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Order could not be saved");
+        if (payment === "Manual UPI") {
+            showManualUpiInstructions(result);
+        } else {
+            showOrderSuccess(result.order_number, result.status, payment);
+        }
+    } catch (error) {
+        showToast(error.message);
+    } finally {
+        placeOrderButton.disabled = false;
+    }
+});
+
+renderCart();
+</script>
+
+</body>
+</html>
