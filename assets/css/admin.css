@@ -1,0 +1,2 @@
+.admin-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+.admin-sidebar { padding: 16px; background: #fff; border: 1px solid #e6e9e5; }
