@@ -611,6 +611,7 @@ header{
     <p>Fresh groceries at your doorstep</p>
 </section>
 <p class="catalog-note">Sample catalog: products, sizes, prices, and availability are illustrative and vary by location.</p>
+<p id="demoModeNotice" class="catalog-note" hidden>GitHub Pages preview: browse and try the cart, but account details and orders are not sent or saved. Do not enter real personal information.</p>
 
 <section class="categories">
     <div class="category active" data-category="all">All</div>
@@ -1030,7 +1031,7 @@ header{
             <button class="close-btn" id="closeCheckout" type="button" aria-label="Close checkout">×</button>
         </div>
         <form class="checkout-form" id="checkoutForm">
-            <div class="delivery-address-row">
+            <div class="delivery-address-row" id="deliveryAddressRow">
                 <textarea id="customerAddress" name="address" placeholder="Delivery address" maxlength="200" required></textarea>
                 <button class="change-address-btn" id="changeCheckoutAddress" type="button">Change delivery location</button>
             </div>
@@ -1038,10 +1039,11 @@ header{
                 <option value="Cash on Delivery">Cash on Delivery</option>
                 <option value="Manual UPI">Pay with UPI (manual verification)</option>
             </select>
-            <div class="payment-note">
+            <div class="payment-note" id="paymentInstructions">
                 UPI transfers are not verified automatically. Confirm the displayed payee and amount in your UPI app.
                 The order stays unpaid until the store owner verifies the transfer.
             </div>
+            <div class="payment-note" id="staticCheckoutNotice" hidden>Demo checkout only: no order is submitted or saved. Do not enter real personal information.</div>
             <div class="checkout-summary">
                 <div><span>Items</span><strong id="checkoutItemCount">0</strong></div>
                 <div><span>Total</span><strong id="checkoutTotal">₹0</strong></div>
@@ -1057,7 +1059,8 @@ header{
             <h2>My Account</h2>
             <button class="close-btn" id="closeProfile" type="button" aria-label="Close account">×</button>
         </div>
-        <p>Your name and phone are saved after SMS verification. Delivery addresses and orders are saved when you place an order. Read the <a href="privacy.php" target="_blank" rel="noopener">Privacy Notice</a>.</p>
+        <p id="profileIntro">Your name and phone are saved after SMS verification. Delivery addresses and orders are saved when you place an order. Read the <a href="privacy.php" target="_blank" rel="noopener">Privacy Notice</a>.</p>
+        <p id="staticProfileNotice" class="payment-note" hidden>This GitHub Pages preview does not create accounts or request phone numbers. Use the local PHP version for real verification.</p>
         <form class="profile-form" id="profileForm">
             <div id="profileDetailsFields" class="profile-form">
                 <input id="profileName" type="text" placeholder="Full name" maxlength="60" autocomplete="name" required>
@@ -1081,6 +1084,7 @@ header{
 <script>
 const cart = {};
 let activeCategory = "all";
+const isGitHubPagesDemo = window.location.hostname.endsWith(".github.io");
 
 const cartOverlay = document.getElementById("cartOverlay");
 const cartItems = document.getElementById("cartItems");
@@ -1092,6 +1096,11 @@ const locationText = document.getElementById("locationText");
 const customerAddress = document.getElementById("customerAddress");
 const profileOverlay = document.getElementById("profileOverlay");
 const profileForm = document.getElementById("profileForm");
+const profileIntro = document.getElementById("profileIntro");
+const staticProfileNotice = document.getElementById("staticProfileNotice");
+const deliveryAddressRow = document.getElementById("deliveryAddressRow");
+const paymentInstructions = document.getElementById("paymentInstructions");
+const staticCheckoutNotice = document.getElementById("staticCheckoutNotice");
 const profileDetailsFields = document.getElementById("profileDetailsFields");
 const profileName = document.getElementById("profileName");
 const profilePhone = document.getElementById("profilePhone");
@@ -1114,6 +1123,17 @@ try {
     localStorage.removeItem("blinkitDeliveryLocation");
 } catch (error) {
     console.error("Unable to clear previously saved personal details from this browser.", error);
+}
+
+if (isGitHubPagesDemo) {
+    profileIntro.textContent = "This is a demo storefront. Account details and phone numbers are not collected or saved here.";
+    staticProfileNotice.hidden = false;
+    profileForm.hidden = true;
+    deliveryAddressRow.hidden = true;
+    customerAddress.required = false;
+    paymentInstructions.hidden = true;
+    staticCheckoutNotice.hidden = false;
+    document.getElementById("demoModeNotice").hidden = false;
 }
 
 function updateAccountButton() {
@@ -1180,6 +1200,12 @@ async function getApiHeaders() {
 }
 
 function openProfile() {
+    if (isGitHubPagesDemo) {
+        profileOverlay.classList.add("open");
+        profileOverlay.setAttribute("aria-hidden", "false");
+        return;
+    }
+
     profileName.value = customerProfile ? customerProfile.name : "";
     profilePhone.value = customerProfile ? customerProfile.phone : "";
     profileConsent.checked = currentPrivacyConsent;
@@ -1203,7 +1229,9 @@ function closeProfile() {
 }
 
 updateAccountButton();
-getCsrfToken().catch(error => console.error("Unable to initialize the secure customer session.", error));
+if (!isGitHubPagesDemo) {
+    getCsrfToken().catch(error => console.error("Unable to initialize the secure customer session.", error));
+}
 if (new URLSearchParams(window.location.search).get("account") === "1") openProfile();
 accountButton.addEventListener("click", openProfile);
 document.getElementById("closeProfile").addEventListener("click", () => {
@@ -1615,7 +1643,7 @@ document.addEventListener("keydown", event => {
 });
 checkoutButton.addEventListener("click", () => {
     closeCart();
-    if (!customerProfile) {
+    if (!isGitHubPagesDemo && !customerProfile) {
         continueCheckoutAfterProfile = true;
         openProfile();
         showToast("Save your account details once to continue checkout");
@@ -1630,6 +1658,13 @@ const checkoutItemCount = document.getElementById("checkoutItemCount");
 const checkoutTotal = document.getElementById("checkoutTotal");
 const paymentMethod = document.getElementById("paymentMethod");
 const placeOrderButton = checkoutForm.querySelector(".place-order-btn");
+
+if (isGitHubPagesDemo) {
+    const manualUpiOption = paymentMethod.querySelector('option[value="Manual UPI"]');
+    manualUpiOption.disabled = true;
+    manualUpiOption.hidden = true;
+    paymentMethod.value = "Cash on Delivery";
+}
 
 function updatePaymentFields() {
     placeOrderButton.textContent = paymentMethod.value === "Cash on Delivery"
@@ -1667,6 +1702,24 @@ function showOrderSuccess(orderNumber, status, paymentDescription) {
     checkoutOverlay.setAttribute("aria-hidden", "false");
 }
 
+function showDemoOrderSuccess() {
+    checkoutForm.reset();
+    closeCheckout();
+    Object.keys(cart).forEach(id => delete cart[id]);
+    renderCart();
+    checkoutOverlay.innerHTML = `
+        <div class="checkout-modal order-success" role="status">
+            <div style="font-size:48px">🛒</div>
+            <h2>Demo checkout complete</h2>
+            <p>This was a preview only. No order was sent to a store or saved.</p>
+            <p>No phone number or delivery address was requested.</p>
+            <button type="button" onclick="location.reload()">Continue Shopping</button>
+        </div>
+    `;
+    checkoutOverlay.classList.add("open");
+    checkoutOverlay.setAttribute("aria-hidden", "false");
+}
+
 function showManualUpiInstructions(order) {
     const details = order.manual_upi;
     checkoutForm.reset();
@@ -1692,7 +1745,7 @@ function showManualUpiInstructions(order) {
 function openCheckout() {
     const entries = Object.entries(cart);
     if (entries.length === 0) return;
-    if (!customerProfile || !currentPrivacyConsent) {
+    if (!isGitHubPagesDemo && (!customerProfile || !currentPrivacyConsent)) {
         continueCheckoutAfterProfile = true;
         openProfile();
         return;
@@ -1707,7 +1760,7 @@ function openCheckout() {
 
     checkoutOverlay.classList.add("open");
     checkoutOverlay.setAttribute("aria-hidden", "false");
-    customerAddress.focus();
+    (isGitHubPagesDemo ? paymentMethod : customerAddress).focus();
 }
 
 function closeCheckout() {
@@ -1726,6 +1779,11 @@ paymentMethod.addEventListener("change", updatePaymentFields);
 
 checkoutForm.addEventListener("submit", async event => {
     event.preventDefault();
+    if (isGitHubPagesDemo) {
+        showDemoOrderSuccess();
+        return;
+    }
+
     if (!customerProfile || !currentPrivacyConsent) {
         closeCheckout();
         continueCheckoutAfterProfile = true;

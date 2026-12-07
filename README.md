@@ -31,4 +31,4 @@ The account, OTP, and order features require PHP and MySQL. GitHub Pages only se
 
 In local mode the configured OTP does not send an SMS. To enable real SMS or accept public orders, deploy to a PHP host with HTTPS and configure its database and SMS provider credentials. Keep `config/local.php` private and never commit credentials.
 
-The GitHub Pages version remains available as a storefront preview, but backend-dependent features need PHP hosting.
+The GitHub Pages version supports browsing the sample catalog, using the cart, and trying a simulated checkout. It does not collect account details or save orders; those backend features require PHP hosting.
