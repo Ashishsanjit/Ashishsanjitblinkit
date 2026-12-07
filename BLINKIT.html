@@ -1122,6 +1122,20 @@ function updateAccountButton() {
         : "My Account";
 }
 
+async function readApiResponse(response) {
+    let result;
+    try {
+        result = JSON.parse(await response.text());
+    } catch {
+        throw new Error("The PHP backend did not return JSON. Open this site through XAMPP (http://localhost/blinkit/) or deploy it to a PHP host; GitHub Pages cannot run PHP.");
+    }
+
+    if (!result || typeof result !== "object" || Array.isArray(result)) {
+        throw new Error("The PHP backend returned an invalid response.");
+    }
+    return result;
+}
+
 function getCsrfToken() {
     if (!csrfTokenPromise) {
         csrfTokenPromise = (async () => {
@@ -1129,7 +1143,7 @@ function getCsrfToken() {
                 method: "GET",
                 cache: "no-store"
             });
-            const result = await response.json();
+            const result = await readApiResponse(response);
             if (!response.ok || typeof result.csrf_token !== "string") {
                 throw new Error(result.message || "Could not start a secure session");
             }
@@ -1225,7 +1239,7 @@ async function sendProfileOtp() {
             headers: await getApiHeaders(),
             body: JSON.stringify({ action: "send", name, phone, consent: true })
         });
-        const result = await response.json();
+        const result = await readApiResponse(response);
         if (!response.ok) throw new Error(result.message || "OTP could not be sent");
 
         otpRequestedFor = requestKey;
@@ -1289,7 +1303,7 @@ profileConsent.addEventListener("change", async () => {
                     headers: await getApiHeaders(),
                     body: JSON.stringify({ action: "revoke" })
                 });
-                const result = await response.json();
+                const result = await readApiResponse(response);
                 if (!response.ok) throw new Error(result.message || "Consent withdrawal failed");
 
                 customerProfile = null;
@@ -1363,7 +1377,7 @@ profileForm.addEventListener("submit", async event => {
                 consent: true
             })
         });
-        const result = await response.json();
+        const result = await readApiResponse(response);
         if (!response.ok) throw new Error(result.message || "OTP verification failed");
 
         customerProfile = profile;
@@ -1736,7 +1750,7 @@ checkoutForm.addEventListener("submit", async event => {
                 items
             })
         });
-        const result = await response.json();
+        const result = await readApiResponse(response);
         if (!response.ok) throw new Error(result.message || "Order could not be saved");
         if (payment === "Manual UPI") {
             showManualUpiInstructions(result);
